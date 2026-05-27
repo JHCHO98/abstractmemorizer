@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>시험장 맞춤형 암기 마스터 v4.0</title>
+    <title>나만의 수행평가 암기 마스터 v5.0</title>
     <style>
         :root {
             --bg-color: #f8fafc;
@@ -43,6 +43,23 @@
             font-size: 1.8rem;
         }
 
+        .section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-top: 0;
+            color: #1e293b;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 10px;
+            margin-bottom: 20px;
+        }
+
         /* 탭 스타일 */
         .tabs {
             display: flex;
@@ -78,22 +95,34 @@
             display: block;
         }
 
-        .section {
-            background: var(--card-bg);
-            border-radius: 12px;
-            padding: 25px;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+        /* 입력 폼 스타일 */
+        .input-group {
+            margin-bottom: 15px;
         }
 
-        h2 {
-            font-size: 1.25rem;
-            margin-top: 0;
-            color: #1e293b;
-            border-left: 4px solid var(--primary-color);
-            padding-left: 10px;
-            margin-bottom: 20px;
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #334155;
         }
 
+        .input-control {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .input-textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        /* 내부 문제 생성 스타일 */
         .sentence-box {
             margin-bottom: 25px;
             padding-bottom: 20px;
@@ -120,7 +149,6 @@
             word-break: keep-all;
         }
 
-        /* 문장별 답보기 팝업/텍스트 스타일 */
         .ans-preview-btn {
             background: #f1f5f9;
             border: 1px solid #cbd5e1;
@@ -191,8 +219,8 @@
             background: var(--primary-color);
             color: white;
             border: none;
-            padding: 10px 18px;
-            font-size: 0.95rem;
+            padding: 12px 20px;
+            font-size: 1rem;
             border-radius: 6px;
             cursor: pointer;
             font-weight: bold;
@@ -203,9 +231,17 @@
             background: #4338ca;
         }
 
-        textarea {
+        .btn-success {
+            background: #10b981;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .main-textarea {
             width: 100%;
-            height: 220px;
+            height: 200px;
             padding: 15px;
             border: 2px solid var(--border-color);
             border-radius: 8px;
@@ -214,10 +250,7 @@
             box-sizing: border-box;
             outline: none;
             margin-bottom: 10px;
-        }
-
-        textarea:focus {
-            border-color: var(--primary-color);
+            font-family: inherit;
         }
 
         .result-box {
@@ -274,77 +307,139 @@
 
     <div class="container">
         <header>
-            <h1>⚡ 탭 분리형 스마트 암기기 v4.0</h1>
-            <p style="color: #64748b; margin: 0;">원하는 모드를 선택하고 문장별 정답을 실시간으로 확인하세요.</p>
+            <h1>⚡ 만능 커스텀 영문 암기기 v5.0</h1>
+            <p style="color: #64748b; margin: 0;">자신의 수행평가 지문을 넣으면 맞춤형 학업 프로그램이 자동 생성됩니다.</p>
         </header>
 
-        <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('step1')">STEP 1: 자동 빈칸 채우기</button>
-            <button class="tab-btn" onclick="switchTab('step2')">STEP 2: 통암기 채점기</button>
+        <div id="setupSection" class="section">
+            <h2>📋 공부할 지문 입력하기</h2>
+            <p style="color: #64748b; font-size: 0.9rem; margin-top: -10px;">영어 본문과 한글 번역의 문장 수를 똑같이 맞추어 입력해주세요. (줄바꿈
+                기준으로 분리됩니다)</p>
+
+            <div class="input-group">
+                <label>1. 영어 제목 (없으면 비워두기)</label>
+                <input type="text" id="initTitleEn" class="input-control"
+                    placeholder="예: Development of a confirmation bias detection model using deep learning">
+            </div>
+            <div class="input-group">
+                <label>2. 한국어 제목 (없으면 비워두기)</label>
+                <input type="text" id="initTitleKo" class="input-control" placeholder="예: 딥러닝을 활용한 확증편향 탐지 모델 개발">
+            </div>
+            <div class="input-group">
+                <label>3. 영어 본문 (한 문장씩 줄바꿈해서 입력)</label>
+                <textarea id="initBodyEn" class="input-control input-textarea"
+                    placeholder="Over the past decade...&#10;Several studies have...&#10;While earlier studies..."></textarea>
+            </div>
+            <div class="input-group">
+                <label>4. 한국어 번역 (위 영어 문장 순서와 맞게 줄바꿈하여 입력)</label>
+                <textarea id="initBodyKo" class="input-control input-textarea"
+                    placeholder="최근 10년간 유튜브...&#10;기존 연구들은 추천...&#10;기존 연구들이 알고리즘..."></textarea>
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-success" style="width: 100%;" onclick="startApp()">🚀 암기 프로그램 생성하기</button>
+            </div>
         </div>
 
-        <div id="step1" class="tab-content active section">
-            <h2>STEP 1: 실시간 자동 빈칸 생성기</h2>
-            <div class="controls">
-                <button class="btn" onclick="generateBlanks(0.2)">20% 뚫기 (쉬움)</button>
-                <button class="btn" onclick="generateBlanks(0.4)">40% 뚫기 (보통)</button>
-                <button class="btn" onclick="generateBlanks(0.6)">60% 뚫기 (어려움)</button>
-            </div>
-            <div id="blankContainer"></div>
-        </div>
-
-        <div id="step2" class="tab-content section">
-            <h2>STEP 2: 🔴 지옥의 통암기 채점기 (제목 포함 전체)</h2>
-            <p style="color: #64748b; font-size:0.9rem; margin-top: -10px; margin-bottom: 20px;">* 각 한글 문장 우측의 [답보기] 버튼을
-                눌러 개별 문장 정답을 점검할 수 있습니다.</p>
-
-            <div
-                style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 20px;">
-                <div id="koListContainer"></div>
+        <div id="mainWorkspace" style="display: none;">
+            <div class="tabs">
+                <button id="btnTab1" class="tab-btn active" onclick="switchTab('step1')">STEP 1: 자동 빈칸 채우기</button>
+                <button id="btnTab2" class="tab-btn" onclick="switchTab('step2')">STEP 2: 통암기 채점기</button>
             </div>
 
-            <textarea id="userInput" placeholder="첫 줄에 제목을 적고, 엔터를 친 뒤 본문을 이어서 완벽하게 타이핑하세요."></textarea>
-            <div style="text-align: right;">
-                <button class="btn" onclick="checkFullText()">최종 완벽 채점하기</button>
+            <div id="step1" class="tab-content active section">
+                <h2>STEP 1: 실시간 자동 빈칸 생성기</h2>
+                <div class="controls">
+                    <button class="btn" onclick="generateBlanks(0.2)">20% 뚫기 (쉬움)</button>
+                    <button class="btn" onclick="generateBlanks(0.4)">40% 뚫기 (보통)</button>
+                    <button class="btn" onclick="generateBlanks(0.6)">60% 뚫기 (어려움)</button>
+                </div>
+                <div id="blankContainer"></div>
             </div>
-            <div id="resultBox" class="result-box"></div>
-            <div id="diffOutput" class="diff-output"></div>
+
+            <div id="step2" class="tab-content section">
+                <h2>STEP 2: 🔴 지옥의 통암기 채점기 (전체 타이핑)</h2>
+                <p style="color: #64748b; font-size:0.9rem; margin-top: -10px; margin-bottom: 20px;">* 왼쪽의 번역본을 보며 입력창에
+                    타이핑하세요. 각 문장 우측 [👁️] 버튼으로 정답 확인이 가능합니다.</p>
+
+                <div
+                    style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 20px;">
+                    <div id="koListContainer"></div>
+                </div>
+
+                <textarea id="userInput" placeholder="첫 줄에 제목이 있다면 제목부터 적고, 엔터를 친 뒤 본문을 이어서 완벽하게 타이핑하세요."></textarea>
+                <div style="text-align: right;">
+                    <button class="btn" onclick="checkFullText()">최종 완벽 채점하기</button>
+                </div>
+                <div id="resultBox" class="result-box"></div>
+                <div id="diffOutput" class="diff-output"></div>
+            </div>
         </div>
     </div>
 
     <script>
-        // 원본 데이터 세트
-        const dataset = [
-            { ko: "[제목] 딥러닝을 활용한 확증편향 탐지 모델 개발", en: "Development of a confirmation bias detection model using deep learning" },
-            { ko: "최근 10년간 유튜브 이용 시간이 증가하면서 필터 버블 현상이 주목받고 있다.", en: "Over the past decade, the filter bubble effect has gained increasing attention as YouTube usage time increases." },
-            { ko: "기존 연구들은 추천 알고리즘에서 발생하는 확증편향을 탐지하는 데 초점을 맞춰왔다.", en: "Several studies have attempted to detect confirmation bias arising from recommendation algorithms." },
-            { ko: "기존 연구들이 알고리즘 수준의 편향에 집중하는 동안, 개별 사용자를 위한 편향 탐지 도구 개발은 거의 이루어지지 않았다.", en: "While earlier studies focused on algorithm-level bias, little research has addressed bias detection tools for individual users." },
-            { ko: "본 연구의 목적은 유튜브 시청 기록을 기반으로 사용자가 노출된 편향의 유형을 식별하는 딥러닝 모델을 개발하는 것이다.", en: "The goal of this research is to develop a deep learning model that identifies the type of bias users are exposed to based on their YouTube watching history." },
-            { ko: "유튜브에서 수집한 데이터를 활용하여 영상 주제 분류 모델과 정치적 편향 탐지 모델을 학습하였다.", en: "Data collected from YouTube were used to train a video category classification model and a political bias detection model." },
-            { ko: "분석 결과, 두 모델이 각각 93%, 83%의 정확도를 달성하였다.", en: "The results demonstrate that the two models achieved 93% and 83% accuracy respectively." },
-            { ko: "이 결과는 사용자 수준의 확증편향 탐지 파이프라인 개발에 직접적인 시사점을 제공한다.", en: "These findings have direct implications for the development of a user-level confirmation bias detection pipeline." }
-        ];
+        let dataset = [];
+        let answerText = "";
+
+        // 앱 시작 버튼 이벤트
+        function startApp() {
+            const titleEn = document.getElementById('initTitleEn').value.trim();
+            const titleKo = document.getElementById('initTitleKo').value.trim();
+            const bodyEnLines = document.getElementById('initBodyEn').value.split('\n').map(l => l.trim()).filter(l => l !== "");
+            const bodyKoLines = document.getElementById('initBodyKo').value.split('\n').map(l => l.trim()).filter(l => l !== "");
+
+            if (bodyEnLines.length === 0) {
+                alert("영어 본문을 입력해 주세요!");
+                return;
+            }
+
+            dataset = [];
+            let fullAnswers = [];
+
+            // 제목이 있으면 데이터셋 첫 줄에 추가
+            if (titleEn) {
+                dataset.push({ ko: "[제목] " + (titleKo || "Title"), en: titleEn });
+                fullAnswers.push(titleEn);
+            }
+
+            // 본문 매칭 구성
+            const maxLines = Math.max(bodyEnLines.length, bodyKoLines.length);
+            for (let i = 0; i < maxLines; i++) {
+                const enStr = bodyEnLines[i] || "";
+                const koStr = bodyKoLines[i] || "번역문 없음";
+                if (enStr) {
+                    dataset.push({ ko: koStr, en: enStr });
+                    fullAnswers.push(enStr);
+                }
+            }
+
+            // 전체 일치 검사용 마스터 정답 텍스트 생성
+            answerText = fullAnswers.join(" ");
+
+            // 화면 전환 및 렌더링
+            document.getElementById('setupSection').style.display = 'none';
+            document.getElementById('mainWorkspace').style.display = 'block';
+
+            generateBlanks(0.4);
+            generateKoList();
+        }
 
         // 탭 전환 시스템
         function switchTab(tabId) {
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
 
-            event.target.classList.add('active');
+            if (tabId === 'step1') document.getElementById('btnTab1').classList.add('active');
+            if (tabId === 'step2') document.getElementById('btnTab2').classList.add('active');
             document.getElementById(tabId).classList.add('active');
         }
 
-        // 개별 문장 정답 토글 기능
+        // 개별 문장 정답 토글
         function toggleAnsView(id) {
             const box = document.getElementById(id);
-            if (box.style.display === 'block') {
-                box.style.display = 'none';
-            } else {
-                box.style.display = 'block';
-            }
+            box.style.display = (box.style.display === 'block') ? 'none' : 'block';
         }
 
-        // STEP 1: 자동 빈칸 화면 생성
+        // STEP 1: 자동 빈칸 생성
         function generateBlanks(rate) {
             const container = document.getElementById('blankContainer');
             container.innerHTML = '';
@@ -359,7 +454,6 @@
                                <button class="ans-preview-btn" onclick="toggleAnsView('s1_ans_${index}')">👁️ 답보기</button>`;
                 box.appendChild(koRow);
 
-                // 숨겨진 정답 박스
                 const ansBox = document.createElement('div');
                 ansBox.id = `s1_ans_${index}`;
                 ansBox.className = 'ans-view-box';
@@ -401,7 +495,7 @@
             });
         }
 
-        // STEP 2: 한글 번역문 리스트 & 답보기 생성
+        // STEP 2: 번역문 가이드 리스트 생성
         function generateKoList() {
             const container = document.getElementById('koListContainer');
             container.innerHTML = '';
@@ -425,13 +519,7 @@
             });
         }
 
-        // 초기 구동 실행
-        generateBlanks(0.4);
-        generateKoList();
-
-        // STEP 2 마스터 통합 채점 시스템
-        const answerText = "Development of a confirmation bias detection model using deep learning Over the past decade, the filter bubble effect has gained increasing attention as YouTube usage time increases. Several studies have attempted to detect confirmation bias arising from recommendation algorithms. While earlier studies focused on algorithm-level bias, little research has addressed bias detection tools for individual users. The goal of this research is to develop a deep learning model that identifies the type of bias users are exposed to based on their YouTube watching history. Data collected from YouTube were used to train a video category classification model and a political bias detection model. The results demonstrate that the two models achieved 93% and 83% accuracy respectively. These findings have direct implications for the development of a user-level confirmation bias detection pipeline.";
-
+        // STEP 2 마스터 전체 통암기 채점
         function checkFullText() {
             const userRaw = document.getElementById('userInput').value;
             const userText = userRaw.trim().replace(/\s+/g, ' ');
@@ -441,12 +529,12 @@
 
             if (userText === targetText) {
                 resultBox.className = "result-box result-success";
-                resultBox.innerText = "🎉 완벽합니다! 공백이나 기호 하나도 틀리지 않고 100% 매칭되었습니다. 수행평가 만점 달성 완료!";
+                resultBox.innerText = "🎉 축하합니다! 단 하나의 띄어쓰기, 문장부호 오류 없이 100% 암기 완료하셨습니다!";
                 resultBox.style.display = "block";
                 diffOutput.style.display = "none";
             } else {
                 resultBox.className = "result-box result-fail";
-                resultBox.innerText = "❌ 오타 또는 잘못 적은 단어가 발견되었습니다. 아래 오답 리포트를 참고하세요!";
+                resultBox.innerText = "❌ 틀린 부분이나 누락된 단어가 있습니다. 아래 오답 리포트를 보며 교정하세요.";
                 resultBox.style.display = "block";
                 diffOutput.innerHTML = generateDiffHTML(userText, targetText);
                 diffOutput.style.display = "block";
@@ -456,7 +544,7 @@
         function generateDiffHTML(user, target) {
             let uWords = user.split(' ');
             let tWords = target.split(' ');
-            let html = "<strong>🔍 오답 분석 리포트 (빨간색=내 오답 / 초록색=정답 단어)</strong>\n\n";
+            let html = "<strong>🔍 실시간 오답 분석 리포트 (빨간색=내가 쓴 오답 / 초록색=원래 정답)</strong>\n\n";
             let maxLen = Math.max(uWords.length, tWords.length);
             for (let i = 0; i < maxLen; i++) {
                 let uW = uWords[i] || "";
