@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>시험장 맞춤형 암기 마스터 v4.0</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #0f172a;
+            --primary-color: #4f46e5;
+            --accent-color: #f43f5e;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            padding-bottom: 60px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            font-size: 1.8rem;
+        }
+
+        /* 탭 스타일 */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            background: #e2e8f0;
+            color: #475569;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-top: 0;
+            color: #1e293b;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 10px;
+            margin-bottom: 20px;
+        }
+
+        .sentence-box {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed var(--border-color);
+            position: relative;
+        }
+
+        .ko-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .ko-text {
+            color: #0284c7;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .en-text {
+            font-size: 1.1rem;
+            color: #334155;
+            word-break: keep-all;
+        }
+
+        /* 문장별 답보기 팝업/텍스트 스타일 */
+        .ans-preview-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #64748b;
+            padding: 3px 8px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .ans-preview-btn:hover {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .ans-view-box {
+            display: none;
+            margin-top: 8px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .blank-input {
+            border: none;
+            border-bottom: 2px solid #cbd5e1;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            outline: none;
+            padding: 0 4px;
+            margin: 0 2px;
+            transition: all 0.2s;
+            background: #f8fafc;
+        }
+
+        .blank-input:focus {
+            border-bottom-color: var(--primary-color);
+            background: #f5f3ff;
+        }
+
+        .blank-input.correct {
+            border-bottom-color: #10b981;
+            color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .blank-input.wrong {
+            border-bottom-color: var(--accent-color);
+            color: var(--accent-color);
+            background: #fef2f2;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #4338ca;
+        }
+
+        textarea {
+            width: 100%;
+            height: 220px;
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1.1rem;
+            resize: vertical;
+            box-sizing: border-box;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        textarea:focus {
+            border-color: var(--primary-color);
+        }
+
+        .result-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+            font-weight: bold;
+        }
+
+        .result-success {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .result-fail {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .diff-output {
+            font-family: monospace;
+            white-space: pre-wrap;
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            display: none;
+            line-height: 1.6;
+        }
+
+        .diff-del {
+            background-color: #991b1b;
+            text-decoration: line-through;
+            color: #fca5a5;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .diff-ins {
+            background-color: #14532d;
+            color: #86efac;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>⚡ 탭 분리형 스마트 암기기 v4.0</h1>
+            <p style="color: #64748b; margin: 0;">원하는 모드를 선택하고 문장별 정답을 실시간으로 확인하세요.</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('step1')">STEP 1: 자동 빈칸 채우기</button>
+            <button class="tab-btn" onclick="switchTab('step2')">STEP 2: 통암기 채점기</button>
+        </div>
+
+        <div id="step1" class="tab-content active section">
+            <h2>STEP 1: 실시간 자동 빈칸 생성기</h2>
+            <div class="controls">
+                <button class="btn" onclick="generateBlanks(0.2)">20% 뚫기 (쉬움)</button>
+                <button class="btn" onclick="generateBlanks(0.4)">40% 뚫기 (보통)</button>
+                <button class="btn" onclick="generateBlanks(0.6)">60% 뚫기 (어려움)</button>
+            </div>
+            <div id="blankContainer"></div>
+        </div>
+
+        <div id="step2" class="tab-content section">
+            <h2>STEP 2: 🔴 지옥의 통암기 채점기 (제목 포함 전체)</h2>
+            <p style="color: #64748b; font-size:0.9rem; margin-top: -10px; margin-bottom: 20px;">* 각 한글 문장 우측의 [답보기] 버튼을
+                눌러 개별 문장 정답을 점검할 수 있습니다.</p>
+
+            <div
+                style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 20px;">
+                <div id="koListContainer"></div>
+            </div>
+
+            <textarea id="userInput" placeholder="첫 줄에 제목을 적고, 엔터를 친 뒤 본문을 이어서 완벽하게 타이핑하세요."></textarea>
+            <div style="text-align: right;">
+                <button class="btn" onclick="checkFullText()">최종 완벽 채점하기</button>
+            </div>
+            <div id="resultBox" class="result-box"></div>
+            <div id="diffOutput" class="diff-output"></div>
+        </div>
+    </div>
+
+    <script>
+        // 원본 데이터 세트
+        const dataset = [
+            { ko: "[제목] 딥러닝을 활용한 확증편향 탐지 모델 개발", en: "Development of a confirmation bias detection model using deep learning" },
+            { ko: "최근 10년간 유튜브 이용 시간이 증가하면서 필터 버블 현상이 주목받고 있다.", en: "Over the past decade, the filter bubble effect has gained increasing attention as YouTube usage time increases." },
+            { ko: "기존 연구들은 추천 알고리즘에서 발생하는 확증편향을 탐지하는 데 초점을 맞춰왔다.", en: "Several studies have attempted to detect confirmation bias arising from recommendation algorithms." },
+            { ko: "기존 연구들이 알고리즘 수준의 편향에 집중하는 동안, 개별 사용자를 위한 편향 탐지 도구 개발은 거의 이루어지지 않았다.", en: "While earlier studies focused on algorithm-level bias, little research has addressed bias detection tools for individual users." },
+            { ko: "본 연구의 목적은 유튜브 시청 기록을 기반으로 사용자가 노출된 편향의 유형을 식별하는 딥러닝 모델을 개발하는 것이다.", en: "The goal of this research is to develop a deep learning model that identifies the type of bias users are exposed to based on their YouTube watching history." },
+            { ko: "유튜브에서 수집한 데이터를 활용하여 영상 주제 분류 모델과 정치적 편향 탐지 모델을 학습하였다.", en: "Data collected from YouTube were used to train a video category classification model and a political bias detection model." },
+            { ko: "분석 결과, 두 모델이 각각 93%, 83%의 정확도를 달성하였다.", en: "The results demonstrate that the two models achieved 93% and 83% accuracy respectively." },
+            { ko: "이 결과는 사용자 수준의 확증편향 탐지 파이프라인 개발에 직접적인 시사점을 제공한다.", en: "These findings have direct implications for the development of a user-level confirmation bias detection pipeline." }
+        ];
+
+        // 탭 전환 시스템
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // 개별 문장 정답 토글 기능
+        function toggleAnsView(id) {
+            const box = document.getElementById(id);
+            if (box.style.display === 'block') {
+                box.style.display = 'none';
+            } else {
+                box.style.display = 'block';
+            }
+        }
+
+        // STEP 1: 자동 빈칸 화면 생성
+        function generateBlanks(rate) {
+            const container = document.getElementById('blankContainer');
+            container.innerHTML = '';
+
+            dataset.forEach((item, index) => {
+                const box = document.createElement('div');
+                box.className = 'sentence-box';
+
+                const koRow = document.createElement('div');
+                koRow.className = 'ko-row';
+                koRow.innerHTML = `<span class="ko-text">💬 ${item.ko}</span>
+                               <button class="ans-preview-btn" onclick="toggleAnsView('s1_ans_${index}')">👁️ 답보기</button>`;
+                box.appendChild(koRow);
+
+                // 숨겨진 정답 박스
+                const ansBox = document.createElement('div');
+                ansBox.id = `s1_ans_${index}`;
+                ansBox.className = 'ans-view-box';
+                ansBox.innerText = `💡 정답: ${item.en}`;
+                box.appendChild(ansBox);
+
+                const enDiv = document.createElement('div');
+                enDiv.className = 'en-text';
+
+                const words = item.en.split(' ');
+                words.forEach(word => {
+                    const cleanWord = word.replace(/^[.,\/#!$%\^&\*;:{}=\-_`~()]+/g, "").replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]+$/g, "");
+                    const hasPunctuation = word.match(/[.,\/#!$%\^&\*;:{}=\-_`~()]+$/g);
+                    const punc = hasPunctuation ? hasPunctuation[0] : "";
+
+                    if (Math.random() < rate && cleanWord.length > 1) {
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.className = 'blank-input';
+                        input.style.width = (cleanWord.length * 11 + 15) + 'px';
+                        input.setAttribute('data-ans', cleanWord);
+
+                        input.addEventListener('input', function () {
+                            if (this.value.trim() === '') this.className = 'blank-input';
+                            else if (this.value.trim().toLowerCase() === this.getAttribute('data-ans').toLowerCase()) this.className = 'blank-input correct';
+                            else this.className = 'blank-input wrong';
+                        });
+
+                        enDiv.appendChild(input);
+                        if (punc) enDiv.appendChild(document.createTextNode(punc + " "));
+                        else enDiv.appendChild(document.createTextNode(" "));
+                    } else {
+                        enDiv.appendChild(document.createTextNode(word + " "));
+                    }
+                });
+
+                box.appendChild(enDiv);
+                container.appendChild(box);
+            });
+        }
+
+        // STEP 2: 한글 번역문 리스트 & 답보기 생성
+        function generateKoList() {
+            const container = document.getElementById('koListContainer');
+            container.innerHTML = '';
+            dataset.forEach((item, index) => {
+                const itemBox = document.createElement('div');
+                itemBox.style.marginBottom = "15px";
+
+                const row = document.createElement('div');
+                row.className = 'ko-row';
+                row.innerHTML = `<span style="font-weight:500; font-size:0.95rem;">• ${item.ko}</span>
+                             <button class="ans-preview-btn" onclick="toggleAnsView('s2_ans_${index}')">👁️ 답보기</button>`;
+                itemBox.appendChild(row);
+
+                const ansBox = document.createElement('div');
+                ansBox.id = `s2_ans_${index}`;
+                ansBox.className = 'ans-view-box';
+                ansBox.innerText = `💡 원래 문장: ${item.en}`;
+                itemBox.appendChild(ansBox);
+
+                container.appendChild(itemBox);
+            });
+        }
+
+        // 초기 구동 실행
+        generateBlanks(0.4);
+        generateKoList();
+
+        // STEP 2 마스터 통합 채점 시스템
+        const answerText = "Development of a confirmation bias detection model using deep learning Over the past decade, the filter bubble effect has gained increasing attention as YouTube usage time increases. Several studies have attempted to detect confirmation bias arising from recommendation algorithms. While earlier studies focused on algorithm-level bias, little research has addressed bias detection tools for individual users. The goal of this research is to develop a deep learning model that identifies the type of bias users are exposed to based on their YouTube watching history. Data collected from YouTube were used to train a video category classification model and a political bias detection model. The results demonstrate that the two models achieved 93% and 83% accuracy respectively. These findings have direct implications for the development of a user-level confirmation bias detection pipeline.";
+
+        function checkFullText() {
+            const userRaw = document.getElementById('userInput').value;
+            const userText = userRaw.trim().replace(/\s+/g, ' ');
+            const targetText = answerText.trim().replace(/\s+/g, ' ');
+            const resultBox = document.getElementById('resultBox');
+            const diffOutput = document.getElementById('diffOutput');
+
+            if (userText === targetText) {
+                resultBox.className = "result-box result-success";
+                resultBox.innerText = "🎉 완벽합니다! 공백이나 기호 하나도 틀리지 않고 100% 매칭되었습니다. 수행평가 만점 달성 완료!";
+                resultBox.style.display = "block";
+                diffOutput.style.display = "none";
+            } else {
+                resultBox.className = "result-box result-fail";
+                resultBox.innerText = "❌ 오타 또는 잘못 적은 단어가 발견되었습니다. 아래 오답 리포트를 참고하세요!";
+                resultBox.style.display = "block";
+                diffOutput.innerHTML = generateDiffHTML(userText, targetText);
+                diffOutput.style.display = "block";
+            }
+        }
+
+        function generateDiffHTML(user, target) {
+            let uWords = user.split(' ');
+            let tWords = target.split(' ');
+            let html = "<strong>🔍 오답 분석 리포트 (빨간색=내 오답 / 초록색=정답 단어)</strong>\n\n";
+            let maxLen = Math.max(uWords.length, tWords.length);
+            for (let i = 0; i < maxLen; i++) {
+                let uW = uWords[i] || "";
+                let tW = tWords[i] || "";
+                if (uW !== tW) {
+                    if (uW) html += `<span class="diff-del">${uW}</span> `;
+                    if (tW) html += `<span class="diff-ins">${tW}</span> `;
+                } else { html += uW + " "; }
+            }
+            return html;
+        }
+    </script>
+</body>
+
+</html>
